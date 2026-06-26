@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prosthetics, Orthotics Mock Exam for GL 12–14</title>
+  <style>
+    :root {
+      --bg: #eef7f2;
+      --bg2: #d8f1e3;
+      --glass: rgba(255,255,255,.78);
+      --glass-strong: rgba(255,255,255,.9);
+      --line: rgba(16, 97, 57, .15);
+      --shadow: 0 20px 50px rgba(7, 59, 37, .12);
+      --text: #153826;
+      --muted: #517060;
+      --green: #138d57;
+      --green-2: #1fb870;
+      --blue: #1d70f7;
+      --yellow: #f1b700;
+      --red: #d9364f;
+      --red-2: #b91c36;
+      --tray: linear-gradient(180deg, rgba(237,255,245,.96), rgba(220,247,231,.93));
+      --hero: linear-gradient(135deg, #0f8a57 0%, #28c979 52%, #b7ffe0 100%);
+      --footer: linear-gradient(135deg, rgba(10,99,63,.95), rgba(18,143,86,.93));
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; color: var(--text); background:
+      radial-gradient(circle at top left, rgba(70, 197, 132, .26), transparent 28%),
+      radial-gradient(circle at top right, rgba(18, 112, 247, .10), transparent 22%),
+      linear-gradient(180deg, var(--bg), #f8fcfa 55%, var(--bg2)); min-height: 100vh; }
+    button, input { font: inherit; }
+    .app { max-width: 1180px; margin: 0 auto; padding: 18px 14px 136px; }
+    .shell { display: flex; flex-direction: column; gap: 14px; }
+    .hero {
+      background: var(--hero);
+      border: 1px solid rgba(255,255,255,.32);
+      box-shadow: var(--shadow);
+      border-radius: 26px;
+      padding: 18px 20px;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -50px -60px auto;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255,255,255,.28), transparent 70%);
+      pointer-events: none;
+    }
+    .hero h1 { margin: 0; font-size: clamp(1.2rem, 2.1vw, 2rem); line-height: 1.15; }
+    .hero p { margin: 6px 0 0; color: rgba(255,255,255,.92); }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .hero-badge {
+      padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.24); font-size: .92rem; backdrop-filter: blur(10px);
+    }
+    .panel {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+    }
+    .auth { max-width: 760px; margin: 0 auto; padding: 22px; }
+    .auth h2 { margin: 0 0 8px; }
+    .auth p { margin: 0 0 16px; color: var(--muted); }
+    .auth-grid { display: grid; gap: 12px; grid-template-columns: 1fr auto; }
+    .input {
+      width: 100%; border-radius: 16px; border: 1px solid rgba(18,141,87,.2);
+      padding: 15px 16px; background: rgba(255,255,255,.95); color: var(--text);
+      outline: none; box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+    }
+    .input:focus { border-color: rgba(29,112,247,.5); box-shadow: 0 0 0 4px rgba(29,112,247,.12); }
+    .btn {
+      border: none; border-radius: 16px; padding: 14px 18px; cursor: pointer; font-weight: 700;
+      transition: transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+      box-shadow: 0 10px 22px rgba(17,72,47,.13);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:disabled { cursor: not-allowed; opacity: .55; transform: none; }
+    .btn-primary { background: linear-gradient(135deg, var(--green), var(--green-2)); color: white; }
+    .btn-ghost { background: rgba(255,255,255,.95); color: var(--text); border: 1px solid rgba(18,141,87,.16); }
+    .btn-danger { background: linear-gradient(135deg, var(--red), var(--red-2)); color: white; }
+    .btn-prev { background: linear-gradient(135deg, #0f683f, #179b5d); color: white; }
+    .btn-next { background: linear-gradient(135deg, #1a78f2, #0f61d6); color: white; }
+    .notice {
+      margin-top: 14px; padding: 14px 16px; border-radius: 16px; font-weight: 600;
+      border: 1px solid rgba(18,141,87,.12); background: rgba(245,255,249,.92);
+    }
+    .notice.warn { color: #8a5a00; background: rgba(255,247,222,.92); border-color: rgba(241,183,0,.3); }
+    .notice.error { color: #8f1830; background: rgba(255,236,240,.95); border-color: rgba(217,54,79,.28); }
+    .notice.ok { color: #116842; background: rgba(236,255,244,.96); border-color: rgba(31,184,112,.28); }
+    .exam-shell { display: none; gap: 12px; }
+    .exam-top {
+      position: sticky; top: 8px; z-index: 50;
+      display: flex; gap: 10px; align-items: center; justify-content: space-between;
+      padding: 12px 14px; background: rgba(255,255,255,.9);
+      border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); backdrop-filter: blur(12px);
+    }
+    .top-left { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill {
+      padding: 8px 12px; border-radius: 999px; font-weight: 700; background: rgba(15,138,87,.09); color: var(--green);
+      border: 1px solid rgba(15,138,87,.16);
+    }
+    .timer {
+      min-width: 120px; text-align: center; font-variant-numeric: tabular-nums;
+      background: linear-gradient(135deg, #0b5d38, #118f56); color: white;
+      padding: 10px 14px; border-radius: 16px; font-size: 1.12rem; font-weight: 800;
+      box-shadow: 0 12px 26px rgba(17, 98, 61, .22);
+    }
+    .main { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 10px; align-items: start; }
+    .question-card {
+      padding: 12px;
+      background: rgba(255,255,255,.87);
+      border: 1px solid rgba(17,98,61,.12);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+    .q-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .q-title { font-size: 1rem; font-weight: 800; color: var(--text); line-height: 1.34; margin: 0; }
+    .q-text { margin: 6px 0 0; font-size: .95rem; line-height: 1.34; color: var(--text); }
+    .options { display: grid; gap: 8px; margin-top: 10px; }
+    .option {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 10px 12px; border-radius: 16px;
+      border: 2px solid rgba(20, 78, 52, .12);
+      background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(240,251,245,.98));
+      color: var(--text); cursor: pointer;
+      box-shadow: 0 8px 18px rgba(11,66,41,.06);
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .option:hover { transform: translateY(-1px); border-color: rgba(31,184,112,.35); }
+    .option.selected {
+      border-color: rgba(29,112,247,.65);
+      background: linear-gradient(180deg, rgba(231,242,255,.98), rgba(219,239,255,.98));
+      box-shadow: 0 0 0 4px rgba(29,112,247,.12), 0 14px 24px rgba(29,112,247,.12);
+    }
+    .letter {
+      flex: 0 0 32px; height: 32px; border-radius: 10px;
+      display: grid; place-items: center; font-weight: 800;
+      background: rgba(15,138,87,.08); color: var(--green); border: 1px solid rgba(15,138,87,.15);
+    }
+    .option.selected .letter { background: rgba(29,112,247,.14); color: var(--blue); border-color: rgba(29,112,247,.28); }
+    .opt-text { line-height: 1.28; font-size: .92rem; }
+    .palette {
+      padding: 10px;
+      background: var(--tray);
+      border: 1px solid rgba(17,98,61,.12);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      position: sticky; top: 84px;
+    }
+    .palette h3 { margin: 0 0 6px; font-size: .95rem; }
+    .legend { display: grid; grid-template-columns: 1fr; gap: 6px; margin-bottom: 10px; font-size: .8rem; color: var(--muted); }
+    .legend-item { display: flex; gap: 8px; align-items: center; }
+    .dot { width: 16px; height: 16px; border-radius: 999px; border: 1px solid rgba(0,0,0,.08); }
+    .dot.grey { background: #d9dfe4; }
+    .dot.yellow { background: #ffd861; }
+    .dot.green { background: #4cc788; }
+    .dot.blue { background: #5ca5ff; }
+    .palette-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .palette-btn {
+      border: none; border-radius: 12px; height: 34px; font-weight: 800; cursor: pointer;
+      color: #123625; background: #d9dfe4; box-shadow: 0 6px 12px rgba(6, 48, 29, .08);
+    }
+    .palette-btn.visited { background: #ffd861; }
+    .palette-btn.answered { background: #4cc788; color: #073822; }
+    .palette-btn.current { background: #5ca5ff; color: white; }
+    .bottom-nav {
+      position: sticky; bottom: 84px; z-index: 45;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; background: rgba(245,255,250,.96);
+      border: 1px solid rgba(17,98,61,.12); border-radius: 22px; box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .nav-left, .nav-right { display: flex; gap: 10px; align-items: center; }
+    .meta { color: var(--muted); font-weight: 600; }
+    .results { display: none; padding: 18px; }
+    .score-grid { display: grid; gap: 12px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px; }
+    .score-card {
+      padding: 14px; border-radius: 18px; background: rgba(255,255,255,.94);
+      border: 1px solid rgba(17,98,61,.12); box-shadow: 0 10px 24px rgba(11,66,41,.08);
+    }
+    .score-card small { color: var(--muted); display: block; margin-bottom: 6px; }
+    .score-card strong { font-size: 1.3rem; }
+    .review-list { display: grid; gap: 12px; margin-top: 16px; }
+    .review-item {
+      padding: 16px; border-radius: 18px; background: rgba(255,255,255,.95);
+      border: 1px solid rgba(17,98,61,.12); box-shadow: 0 10px 24px rgba(11,66,41,.07);
+    }
+    .review-item h4 { margin: 0 0 8px; }
+    .review-item .answer-line { margin-top: 8px; font-weight: 700; }
+    .wrong { color: #b61939; }
+    .correct { color: #0f7d4c; }
+    .explanation { margin-top: 8px; color: var(--muted); line-height: 1.5; }
+    footer {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px 14px;
+      pointer-events: none;
+    }
+    .footer-inner {
+      max-width: 1180px; margin: 0 auto; padding: 10px 14px;
+      border-radius: 20px; background: var(--footer); color: rgba(255,255,255,.96);
+      box-shadow: 0 18px 36px rgba(7,59,37,.22);
+      border: 1px solid rgba(255,255,255,.15);
+      display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      backdrop-filter: blur(12px);
+    }
+    .footer-inner strong { font-weight: 800; }
+    .footer-inner span { color: rgba(255,255,255,.88); }
+    .hidden { display: none !important; }
+    @media (max-width: 980px) {
+      .main { grid-template-columns: 1fr; }
+      .palette { position: static; }
+      .score-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .app { padding: 12px 10px 144px; }
+      .hero { padding: 16px; }
+      .auth-grid { grid-template-columns: 1fr; }
+      .exam-top { padding: 10px 10px; }
+      .top-left { gap: 8px; }
+      .timer { min-width: 104px; font-size: 1rem; padding: 10px 12px; }
+      .question-card { padding: 10px; }
+      .option { padding: 9px 10px; }
+      .letter { flex-basis: 30px; height: 30px; }
+      .bottom-nav { padding: 10px; flex-wrap: wrap; }
+      .nav-left, .nav-right { width: 100%; justify-content: space-between; }
+      .score-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 480px) {
+      .pill { font-size: .82rem; }
+      .q-title, .q-text, .opt-text { font-size: .95rem; }
+      .palette-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .score-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="shell">
+      <section class="hero" id="hero">
+        <h1>Prosthetics, Orthotics Mock Exam for GL 12–14</h1>
+        <p>Single-file premium CBT practice exam.</p>
+        <div class="badge-row">
+          <div class="hero-badge">50 questions</div>
+          <div class="hero-badge">25 minutes per take</div>
+          <div class="hero-badge">Shuffle each retake</div>
+          <div class="hero-badge">Retakes allowed</div>
+        </div>
+      </section>
+
+      <section class="panel auth" id="authPanel">
+        <h2>Candidate Login</h2>
+        <p>Enter full name to start. Retakes remain available until the configured cutoff.</p>
+        <div class="auth-grid">
+          <input id="fullName" class="input" type="text" placeholder="Enter full name" autocomplete="name" />
+          <button id="loginBtn" class="btn btn-primary">Continue</button>
+        </div>
+        <div id="statusBox" class="notice hidden"></div>
+      </section>
+
+      <section id="examShell" class="exam-shell">
+        <div class="exam-top">
+          <div class="top-left">
+            <div class="pill" id="candidatePill">Candidate</div>
+            <div class="pill" id="attemptPill">Attempt 1</div>
+            <div class="pill" id="progressPill">Question 1 of 50</div>
+          </div>
+          <div style="display:flex; gap:10px; align-items:center;">
+            <div class="timer" id="timerBox">25:00</div>
+            <button id="submitTopBtn" class="btn btn-danger">Finish / Submit</button>
+          </div>
+        </div>
+
+        <div class="main">
+          <section class="question-card">
+            <div class="q-head">
+              <h3 class="q-title" id="questionNumber">Question 1</h3>
+              <div class="pill" id="answeredState">Not answered</div>
+            </div>
+            <p class="q-text" id="questionText"></p>
+            <div class="options" id="optionsList"></div>
+          </section>
+
+          <aside class="palette">
+            <h3>Question Palette</h3>
+            <div class="legend">
+              <div class="legend-item"><span class="dot grey"></span> Not visited</div>
+              <div class="legend-item"><span class="dot yellow"></span> Visited</div>
+              <div class="legend-item"><span class="dot green"></span> Answered</div>
+              <div class="legend-item"><span class="dot blue"></span> Current</div>
+            </div>
+            <div class="palette-grid" id="paletteGrid"></div>
+          </aside>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="nav-left">
+            <button id="prevBtn" class="btn btn-prev">Previous</button>
+            <span class="meta" id="metaText">Answer and move with Next.</span>
+          </div>
+          <div class="nav-right">
+            <button id="nextBtn" class="btn btn-next">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results" id="resultsPanel">
+        <h2>Exam Result</h2>
+        <p id="resultIntro" class="meta"></p>
+        <div class="score-grid">
+          <div class="score-card"><small>Score</small><strong id="scoreValue">0</strong></div>
+          <div class="score-card"><small>Percentage</small><strong id="percentValue">0%</strong></div>
+          <div class="score-card"><small>Correct</small><strong id="correctValue">0</strong></div>
+          <div class="score-card"><small>Wrong / Unanswered</small><strong id="wrongValue">0 / 0</strong></div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+          <button id="retakeBtn" class="btn btn-primary">Restart Exam</button>
+          <button id="reviewToggleBtn" class="btn btn-ghost">Show Review</button>
+        </div>
+        <div id="reviewWrap" class="hidden">
+          <div class="review-list" id="reviewList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <strong>Created by Jacinta Njideka Ewuzie</strong>
+      <span>Powered by Emerald Digital Academy in partnership with Team Catalyst</span>
+    </div>
+  </footer>
+
+  <script>
+    const CONFIG = {"courseTitle": "Prosthetics, Orthotics Mock Exam for GL 12–14", "subtitle": "Emerald Digital Academy", "creator": "Created by Jacinta Njideka Ewuzie", "poweredBy": "Powered by Emerald Digital Academy in partnership with Team Catalyst", "timezoneLabel": "WAT", "startISO": "2026-06-26T08:00:00+01:00", "cutoffISO": "2026-07-04T23:59:00+01:00", "durationMinutes": 25, "allowRetakes": true};
+    const QUESTION_BANK = [{"id": 1, "question": "Which statutory body is responsible for the regulation, licensing, and accreditation of prosthetics and orthotics professionals in Nigeria?", "options": ["Nigerian Prosthetics, Orthotics and Orthopaedic Technology Society (NPOOTS)", "Federal Ministry of Health (FMOH)", "Medical Rehabilitation Therapists Board of Nigeria (MRTB)", "National Board for Technical Education (NBTE)"], "correctAnswer": "Medical Rehabilitation Therapists Board of Nigeria (MRTB)", "explanation": "The MRTB is the statutory body established by Decree 38 of 1988 (now Acts M9 LFN 2004) responsible for regulating the training and practice of seven rehabilitation professions, including P&O, in Nigeria."}, {"id": 2, "question": "A patient requires an orthotic device that must be thin-walled and lightweight but highly stable. Which thermoplastic material is most suitable for this application?", "options": ["Copolymer", "Polypropylene", "Polyurethane", "Polyethylene"], "correctAnswer": "Polypropylene", "explanation": "Polypropylene (Polypro) is renowned in orthotics for its high stiffness and elasticity, making it ideal for thin-walled, lightweight, and stable devices, though it can be brittle."}, {"id": 3, "question": "In the 3D printing digital workflow for O&P, which specific simulation tool is used to test stress distribution and potential wear before physical production?", "options": ["Computer-Aided Design (CAD)", "Additive Manufacturing (AM)", "Finite Element Analysis (FEA)", "Multi Jet Fusion (MJF)"], "correctAnswer": "Finite Element Analysis (FEA)", "explanation": "Step 4 of the digital workflow involves using tools like Finite Element Analysis (FEA) to simulate stress distribution and movement to ensure the device performs as expected in the real world."}, {"id": 4, "question": "A 45-year-old farmer in Kano requires a heavy-duty prosthetic hook for manual labour such as using a rake. Which terminal device model is specifically indicated for this task?", "options": ["Model 5X", "Model 8X", "Model 10P", "Model 7 or 7LO"], "correctAnswer": "Model 7 or 7LO", "explanation": "The model 7 or 7LO (Farmer's hook) is designed for heavy-duty tasks and specific tools like shovels or rakes."}, {"id": 5, "question": "What is the current dominant healthcare financing mechanism in Nigeria according to recent health account data?", "options": ["National Health Insurance Scheme (NHIS)", "Out-of-pocket (OOP) payments", "Basic Health Care Provision Fund (BHCPF)", "Donor funding from international NGOs"], "correctAnswer": "Out-of-pocket (OOP) payments", "explanation": "Out-of-pocket health payments remain the dominant healthcare financing mechanism in Nigeria, accounting for approximately 75–77% of total health expenditure."}, {"id": 6, "question": "A CPO is managing a short transtibial amputation and needs to provide suspension without additional straps or belts. Which socket design is most applicable?", "options": ["Münster-type", "PTB-SC", "Quadrilateral", "CAT-CAM"], "correctAnswer": "Münster-type", "explanation": "The Münster-type socket design is specifically used for short to very short transradial (or transtibial variants) amputations, fitting proximal to the epicondyles to provide suspension."}, {"id": 7, "question": "Who is recognized as the first African hyper-realistic prosthetic artist, specializing in skin-tone matching for Black and Brown complexions?", "options": ["Ryan Saavedra", "John Amanam", "Alhaji Jaafaru Damau", "Surajo Jabbo Jika"], "correctAnswer": "John Amanam", "explanation": "John Amanam is a Nigerian sculptor and artist recognized as the first African to specialize in hyper-realistic prosthetic covers that match dark skin tones."}, {"id": 8, "question": "An active individual needs a prosthetic foot that accommodates uneven terrain by using a computer-controlled hydraulic unit. Which category does this fall under?", "options": ["Dynamic response foot", "SACH foot", "Energy storing foot", "Microprocessor-controlled foot/ankle system"], "correctAnswer": "Microprocessor-controlled foot/ankle system", "explanation": "Microprocessor-controlled foot/ankle systems allow the foot to accommodate for uneven terrain through a computer-controlled hydraulic unit."}, {"id": 9, "question": "In the Multi Jet Fusion (MJF) 3D printing process, what is responsible for ensuring parts have near-isotropic mechanical properties?", "options": ["Plaster casting agents", "Fine detailing and fusing agents", "Carbon fiber weaving", "Thermal vacuum forming"], "correctAnswer": "Fine detailing and fusing agents", "explanation": "MJF utilizes fine detailing and fusing agents to selectively bind plastic powder at a microscopic level, ensuring uniform strength (near-isotropic properties) across all axes."}, {"id": 10, "question": "A patient presents with Legg-Calvé-Perthes disease and requires a hip abduction brace that allows for ambulation without the use of crutches. Which orthosis should be prescribed?", "options": ["Barlow splint", "Salter sling", "Atlanta brace", "Ilfeld splint"], "correctAnswer": "Atlanta brace", "explanation": "The Atlanta brace is specifically a hip abduction brace designed for Legg-Calvé-Perthes disease that allows for ambulation without crutch assistance."}, {"id": 11, "question": "What is the immediate objective of the UNIDO/Japanese technology transfer project currently active in Nigeria?", "options": ["Establishing full-scale mass production of bionic arms", "Enhancing productive capacity for 3D-printed prosthetics as a pilot", "Replacing all manual P&O workshops with digital centres", "Implementing mandatory health insurance for all amputees"], "correctAnswer": "Enhancing productive capacity for 3D-printed prosthetics as a pilot", "explanation": "The project's immediate goal is to enhance the productive capacity for 3D-printed prosthetics in Nigeria as a pilot, specifically supporting landmine survivors and persons with disabilities."}, {"id": 12, "question": "A CPO is fabricating a 'check socket' to ensure proper fit before final delivery. What material and construction type is typically used for this 'test sock'?", "options": ["Rigid carbon fiber", "Opaque polypropylene", "Clear, adjustable plastic", "Laminated wood"], "correctAnswer": "Clear, adjustable plastic", "explanation": "A check socket, also called a test sock, is an adjustable, clear plastic socket used to verify fit before definitive fabrication."}, {"id": 13, "question": "Which amputation level is defined as being 'through the ankle joint'?", "options": ["Lisfranc", "Chopart", "Syme", "Transtibial"], "correctAnswer": "Syme", "explanation": "A Syme amputation is through the ankle joint, resulting in a bulbous distal weight-bearing residual limb."}, {"id": 14, "question": "A Nigerian student tailor who lost her leg in an accident needs a prosthetic that allows her to resume sewing. Which local Nigerian firm provided her with a melanin-matched realistic prosthetic?", "options": ["Purple Prosthetics", "Cedarcrest Hospitals", "Immortal Cosmetic Art", "Raphadon Global Healthcare"], "correctAnswer": "Immortal Cosmetic Art", "explanation": "Immortal Cosmetic Art, founded by John Amanam, provided a custom prosthetic to tailor Emediong Ikpeme, allowing her to regain the ability to sew."}, {"id": 15, "question": "What is the primary benefit of 'isotropic' properties in a 3D-printed prosthetic part?", "options": ["The ability to be reshaped at low temperatures", "Lower production costs compared to wood", "Uniform strength and durability in all directions", "Increased transparency for fit evaluation"], "correctAnswer": "Uniform strength and durability in all directions", "explanation": "Isotropic properties mean that the mechanical strength of the part is uniform in all directions, which MJF 3D printing achieves through microscopic binding."}, {"id": 16, "question": "A patient with a very high-level transhumeral amputation has limited muscle excursion. Which control system would be most feasible for operating an electrical hand?", "options": ["Bowden single-control cable", "Electrical switch control", "Figure-eight ring harness", "Nudge control"], "correctAnswer": "Electrical switch control", "explanation": "Electrical switch control is most feasible for patients with limited excursion because each position requires only 1/16-inch excursion, significantly less than standard cable systems."}, {"id": 17, "question": "What percentage of the Nigerian population is estimated to require prosthetics and orthotics services based on ISPO and WHO figures?", "options": ["0.1%", "0.5%", "1.5%", "2.5%"], "correctAnswer": "0.5%", "explanation": "According to ISPO and WHO, approximately 0.5 per cent of the population in developing countries, including Nigeria, requires P&O services."}, {"id": 18, "question": "A child with cerebral palsy requires an orthosis designed to prevent hip dislocation. Which specific device includes a pelvic wrap, rods, and mid-thigh cuffs?", "options": ["Pavlik harness", "SWASH brace", "Scottish Rite orthosis", "Toronto orthosis"], "correctAnswer": "SWASH brace", "explanation": "The SWASH (Sitting Walking and Standing Hip) brace is designed for cerebral palsy and uses a pelvic wrap, rods, and cuffs to prevent hip dislocation."}, {"id": 19, "question": "Which city serves as the primary hub for the 3D-printed prosthetics production unit hosted by FECOT?", "options": ["Abuja", "Kano", "Owerri", "Lagos"], "correctAnswer": "Lagos", "explanation": "FECOT (Federal College of Orthopaedic Technology) is located in Igbobi, Lagos, and was confirmed as the primary host institution for the 3D-printed prosthetics production unit."}, {"id": 20, "question": "A researcher is designing a 'BIONIX' prosthetic arm that uses EEG to detect blinks. Which microcontroller is utilized for signal processing in this system?", "options": ["Arduino Uno", "Raspberry Pi", "ESP32", "STM32"], "correctAnswer": "ESP32", "explanation": "The BIONIX system uses two ESP32 microcontrollers—one for EEG/blink detection and another for prosthetic actuation."}, {"id": 21, "question": "In Nigerian healthcare financing, what does the '1% Consolidated Revenue Fund' allocation refer to?", "options": ["The NHIS premium for civil servants", "The Basic Health Care Provision Fund (BHCPF)", "The total budget for National Orthopaedic Hospitals", "Mandatory tax for private P&O clinics"], "correctAnswer": "The Basic Health Care Provision Fund (BHCPF)", "explanation": "The BHCPF was established to remove financial barriers to primary healthcare through the allocation of an extra 1% of the Consolidated Revenue Fund."}, {"id": 22, "question": "An athlete requires a carbon fiber prosthetic for high-impact activity. Which is a primary disadvantage of carbon fiber compared to thermoplastics?", "options": ["It is significantly heavier than plastic", "It lacks uniform strength patterns", "It is harder to adjust once fabricated", "It has low tensile strength under compression"], "correctAnswer": "It is harder to adjust once fabricated", "explanation": "While carbon fiber is strong and rigid, a key disadvantage is that devices made from it may be harder to adjust once fabricated compared to flexible thermoplastics."}, {"id": 23, "question": "Which university in Nigeria was the first state university to run a P&O programme, recently inducting 32 pioneer graduates?", "options": ["University of Uyo", "Federal University of Technology, Owerri (FUTO)", "University of Medical Sciences (UNIMED), Ondo", "Federal University of Allied Health Sciences, Enugu"], "correctAnswer": "University of Medical Sciences (UNIMED), Ondo", "explanation": "UNIMED in Ondo State is described as the first state university in Nigeria to run a P&O programme, recently inducting 32 pioneer graduates."}, {"id": 24, "question": "A patient needs a lower-limb orthosis to treat equinovarus (clubfoot) that allows the infant to crawl. Which specific bar system is indicated?", "options": ["Klenzak ankle joint", "CROW walker", "Denis Browne bar (or Dobbs bar)", "Thomas ring"], "correctAnswer": "Denis Browne bar (or Dobbs bar)", "explanation": "Clubfoot orthoses like the Denis Browne, Dobbs, or Ponseti bars provide hip abduction and allow the infant to crawl because of jointed bars."}, {"id": 25, "question": "What is the purpose of 'post-processing' in the 3D printing workflow for prosthetics?", "options": ["Converting 2D scans into CAD files", "Rigorous 24-point quality inspection", "Refining surface finish, texture, and coloring", "Simulating gait analysis before fitting"], "correctAnswer": "Refining surface finish, texture, and coloring", "explanation": "Optional post-processing steps include vapor smoothing for surface finish, bead blasting for texture, and coloring or dyeing to match patient preferences."}, {"id": 26, "question": "According to the World Health Organisation standards for prosthetics and orthotics, which four specific areas of the health system must be addressed in national policies?", "options": ["Funding, Manufacturing, Training, and Clinical Trials", "Personnel, Products, Provision of Services, and Policy", "Governance, Infrastructure, Education, and Quality Control", "Accreditation, Regulation, Implementation, and Financing"], "correctAnswer": "Personnel, Products, Provision of Services, and Policy", "explanation": "The WHO standards are divided into two documents covering policy (governance, financing, and information), products (prostheses and orthoses), personnel (workforce), and the provision of services."}, {"id": 27, "question": "A patient with mediolateral instability of the knee and a very short transtibial residual limb requires a prescription that provides stability while offloading body weight. Which component system is indicated?", "options": ["Supracondylar-suprapatellar (SC-SP) socket", "Joint and corset with a PTB-type socket", "Total surface-bearing (TSB) suction socket", "Endoskeletal modular prosthesis with a pylon"], "correctAnswer": "Joint and corset with a PTB-type socket", "explanation": "The joint and corset system is indicated for patients with mediolateral knee instability, very short transtibial amputations, or residual limbs incapable of supporting total body weight."}, {"id": 28, "question": "In the context of creating fiscal space for health in Nigeria, why is the current tax-to-GDP ratio (approximately 6.3% in 2018) considered a critical barrier to Universal Health Coverage (UHC)?", "options": ["It exceeds the regional average, leading to unsustainable public debt.", "It is too low to stimulate general economic growth or support high-end medical facilities.", "It remains below the 15% benchmark required to significantly improve health budgetary allocations.", "It relies entirely on oil receipts, which are volatile due to militant activities in the Niger Delta."], "correctAnswer": "It remains below the 15% benchmark required to significantly improve health budgetary allocations.", "explanation": "Nigeria's tax-to-GDP ratio is one of the lowest globally; increasing it to the 15% benchmark is necessary to improve the budgetary allocation to the health sector and expand fiscal space."}, {"id": 29, "question": "A CPO is evaluating the 'Macy Foot' for use in a local clinic. What unique feature distinguishes this 3D-printed component from imported alternatives?", "options": ["It is the first to allow clinicians to produce the foot on-site using exact patient measurements.", "It incorporates a microprocessor-controlled hydraulic unit for uneven terrain.", "It uses a carbon fiber bi-directional woven pattern for high-impact sports.", "It utilizes a multi-axial ankle that enables barefoot tree climbing in rural fields."], "correctAnswer": "It is the first to allow clinicians to produce the foot on-site using exact patient measurements.", "explanation": "The Macy Foot allows prosthetists to input patient measurements into a web-based system to automatically generate a 3D design for on-site clinic production."}, {"id": 30, "question": "When summing the torque contribution of antagonistic muscles in an EMG-driven musculoskeletal model for a robotic ankle, which formula represents the net ankle joint torque?", "options": ["τ_ankle = F_m(dorsi) + F_m(plant)", "τ_ankle = F_m(dorsi) × r_dorsi + F_m(plant) × r_plant", "τ_ankle = F_m(plant)r_plant(θ) - F_m(dorsi)r_dorsi(θ)", "τ_ankle = F_m(dorsi)r_dorsi(θ) - F_m(plant)r_plant(θ)"], "correctAnswer": "τ_ankle = F_m(dorsi)r_dorsi(θ) - F_m(plant)r_plant(θ)", "explanation": "The net ankle joint torque is computed by summing the torque contributions (+ve for dorsiflexion, -ve for plantarflexion), which is the force (F_m) of the muscle multiplied by its moment arm (r)."}, {"id": 31, "question": "A workshop manager is looking to scale production from 'one-off' devices to repeatable solutions using Multi Jet Fusion (MJF). Which characteristic of MJF facilitates this scalability?", "options": ["The ability to use manual plaster casting for high-throughput molding.", "Multiple parts and projects can be placed on the same print bed for efficient simultaneous production.", "It eliminates the need for post-processing such as vapor smoothing or dyeing.", "The use of traditional subtractive manufacturing reduces material waste."], "correctAnswer": "Multiple parts and projects can be placed on the same print bed for efficient simultaneous production.", "explanation": "MJF 3D printing allows multiple parts and projects to be placed on the same print bed, enabling the efficient production of several devices at once."}, {"id": 32, "question": "In the UNIDO project transferring Japanese 3D-printed technology to Nigeria, what is the mandatory gender-inclusive target for trainees and beneficiaries?", "options": ["At least 25 per cent must be women.", "No less than 33 per cent must be women.", "At least 40 per cent must be women.", "A minimum of 50 per cent must be women."], "correctAnswer": "At least 40 per cent must be women.", "explanation": "Gender equality and inclusion are embedded in the project design, with a target that at least forty per cent of trainees and beneficiaries will be women."}, {"id": 33, "question": "A patient requires a foot orthosis for clubfoot that allows independent leg movement and the ability for the infant to crawl. Which specific device should be prescribed?", "options": ["Thomas ring with a pelvic band", "Denis Browne bar (or Dobbs/Ponseti bar)", "Klenzak ankle joint with a calf band", "CROW walker with a rocker bottom"], "correctAnswer": "Denis Browne bar (or Dobbs/Ponseti bar)", "explanation": "Clubfoot orthoses like the Denis Browne, Dobbs, or Ponseti bars use jointed bars that allow for more independent control and leg movement, enabling infants to crawl."}, {"id": 34, "question": "In a Hill-type muscle model, how is the relationship between neural activation u(t) and muscle activation a(t) captured to account for non-linearity at low force levels?", "options": ["Through a second-order shape factor equation constrained between -3 and 0.", "By implementing a lightweight causal low-pass IIR filter.", "Using a discrete version of a second-order differential equation with fixed alpha and beta values.", "By measuring the electromechanical delay between the onset of EMG and force generation."], "correctAnswer": "Through a second-order shape factor equation constrained between -3 and 0.", "explanation": "At lower force levels, neural activation has a non-linear relationship with muscle activation, captured by a specific equation where 'A' represents a non-linear shape factor between -3 and 0."}, {"id": 35, "question": "A patient presents with a very short transradial amputation. Which socket design is specifically fitted proximal to the epicondyles to provide suspension without additional straps?", "options": ["PTB-SC", "SC-SP", "Ischial containment", "Münster-type"], "correctAnswer": "Münster-type", "explanation": "The Münster-type socket design is applicable for short to very short transradial amputations and is fitted proximal to the epicondyles to provide suspension without aid."}, {"id": 36, "question": "Research into the 3D scanning digital workflow indicates that scanning lower limbs has similar accuracy to manual methods. What specific statistical value supports the repeatability of these scans?", "options": ["A mean difference of 0.85%.", "A variance coefficient of 0.05.", "An intraclass correlation coefficient between 0.99 and 1.0.", "A standard deviation of ±0.012 inches."], "correctAnswer": "An intraclass correlation coefficient between 0.99 and 1.0.", "explanation": "3D scanners boast an intraclass correlation coefficient between 0.99 and 1.0, ensuring a consistent and reproducible foundation for O&P design."}, {"id": 37, "question": "A patient with a shoulder disarticulation has very limited muscle excursion. Which control system is most feasible because it requires only 1/16-inch excursion per switch position?", "options": ["Bowden triple-control cable", "Electrical switch control", "Figure-eight ring harness", "Nudge control with chin activation"], "correctAnswer": "Electrical switch control", "explanation": "Electrical switch control is most feasible for patients with limited excursion (e.g., higher levels of amputation) because each switch position requires only 1/16-inch excursion."}, {"id": 38, "question": "By what percentage was the budget of the Basic Health Care Provision Fund (BHCPF) slashed in 2020 following the fall in oil prices?", "options": ["15.0%", "25.5%", "33.3%", "42.5%"], "correctAnswer": "42.5%", "explanation": "A fall in oil prices in 2020 saw the BHCPF budget slashed from NGN 44.4 billion to NGN 25.5 billion, representing a 42.5% decrease."}, {"id": 39, "question": "Immortal Cosmetic Art Ltd. is currently researching the 'Ubokobong Bionic Arm.' What is the primary functional advance of this device over the firm's previous products?", "options": ["It utilizes electromyography (EMG) signals to enable natural movement and control.", "It is the first to achieve hyper-realistic melanin matching for dark skin tones.", "It is constructed from a hybrid of carbon fiber and medical-grade platinum silicone.", "It incorporates 3D-printed finger phalanges with a tendon-based linkage."], "correctAnswer": "It utilizes electromyography (EMG) signals to enable natural movement and control.", "explanation": "The Ubokobong Bionic Arm represents an expansion beyond aesthetic covers to include bionic functionality using electromyography signals for natural movement."}, {"id": 40, "question": "Multi Jet Fusion (MJF) 3D printing is noted for its precision. What is the standard accuracy tolerance achieved by this process for custom O&P devices?", "options": ["±0.1% of the total print bed width.", "±0.50mm regardless of part length.", "±0.012 inches plus 0.1% of the nominal length.", "±1.0mm per inch of the fabricated part."], "correctAnswer": "±0.012 inches plus 0.1% of the nominal length.", "explanation": "MJF delivers exceptional accuracy, achieving tolerances of ±0.012 inches (0.30mm) plus 0.1% of the nominal length for each additional inch."}, {"id": 41, "question": "A child with cerebral palsy requires an orthosis to prevent hip dislocation. Which device incorporates a pelvic wrap, rods, and mid-thigh cuffs?", "options": ["Pavlik harness", "SWASH brace", "Scottish Rite orthosis", "Atlanta brace"], "correctAnswer": "SWASH brace", "explanation": "The SWASH (Sitting Walking and Standing Hip) brace is specifically designed for cerebral palsy to prevent hip dislocation."}, {"id": 42, "question": "In the BIONIX dual-signal control system, what is the specific role of the ESP32 microcontroller located on the 'wearer-side'?", "options": ["It actuates the finger and elbow servos using PWM pulse widths.", "It performs high-pass filtering and moving average functions for the ankle torque.", "It handles the safety kill switch and manages telemetry for the battery.", "It runs the CNN-LSTM blink classifier and sends hand commands via Bluetooth."], "correctAnswer": "It runs the CNN-LSTM blink classifier and sends hand commands via Bluetooth.", "explanation": "The wearer-side ESP32 receives EEG packets, performs filtering/framing, runs the blink classifier, and sends toggle commands to the prosthetic-side ESP32."}, {"id": 43, "question": "A CPO is choosing between Polypropylene and Copolymer for a thin-walled orthosis. While Polypropylene is stiffer, what is a primary advantage of using Copolymer?", "options": ["It has high impact strength and can be easily shaped at low temperatures.", "It is completely immune to brittleness and breakage compared to Homopolymer.", "It provides uniform strength patterns through a bi-directional woven pattern.", "It is the only thermoplastic suitable for diagnostic 'check sockets.'"], "correctAnswer": "It has high impact strength and can be easily shaped at low temperatures.", "explanation": "Copolymer stands out for its high impact strength and ease of shaping at low temperatures, making it highly adjustable."}, {"id": 44, "question": "Under which legislative instrument was the Medical Rehabilitation Therapists Board of Nigeria (MRTB) established?", "options": ["National Health Bill of 2014", "Decree 38 of 1988 (Acts M9 LFN 2004)", "Orthopaedic Hospitals Management Board Act of 1977", "Discrimination Against Persons with Disabilities (Prohibition) Act 2018"], "correctAnswer": "Decree 38 of 1988 (Acts M9 LFN 2004)", "explanation": "The MRTB was established by Decree 38 of 1988, now Acts M9 LFN 2004, and is responsible for regulating seven rehabilitation professions."}, {"id": 45, "question": "A patient is receiving a definitive socket made from carbon fiber. What is a common practice for the 'approval' phase of this fabrication process?", "options": ["Performing Finite Element Analysis on the carbon layup before weaving.", "Using a Jaipur foot attached to a pylon for a one-hour trial.", "3D printing a dense lattice TPU socket for a 24-point defect inspection.", "Fabricating a thermoplastic diagnostic 'check socket' to fine-tune the fit."], "correctAnswer": "Fabricating a thermoplastic diagnostic 'check socket' to fine-tune the fit.", "explanation": "Carbon fiber is often the choice for the definitive socket, but diagnostics/test sockets (using thermoplastics like Thermolyn) are used to fine-tune the fit first."}, {"id": 46, "question": "The Federal University of Technology, Owerri (FUTO) faces which specific constraint in its P&O programme according to recent situational assessments?", "options": ["Absence of a practical training laboratory and limited technical trainers.", "Lack of NUC accreditation since the programme's inception in 2020.", "A mandate restricted to remote service delivery in conflict-affected regions.", "Total reliance on imported digital manufacturing equipment from Instalimb."], "correctAnswer": "Absence of a practical training laboratory and limited technical trainers.", "explanation": "FUTO's P&O programme faces challenges including the absence of a dedicated practical training laboratory and a shortage of qualified technical trainers."}, {"id": 47, "question": "A patient with Legg-Calvé-Perthes disease requires an orthosis that provides unilateral weight unloading with internal rotation. Which specific device is indicated?", "options": ["Atlanta brace", "Toronto orthosis", "Trilateral (Tachdjian) orthosis", "Scottish Rite orthosis"], "correctAnswer": "Trilateral (Tachdjian) orthosis", "explanation": "The trilateral (or Tachdjian) orthosis uses a plastic quadrilateral socket at the ischium to provide unilateral weight unloading and internal rotation."}, {"id": 48, "question": "In the training phase of an EEG-based blink classifier, how was the 1500 seconds of recorded data framed for temporal pattern detection?", "options": ["1-frame windows with a 6-frame hop size.", "6-frame sliding windows with a 1-frame step (hop size).", "8-frame buffers with majority voting logic.", "100ms sliding windows for moving average envelopes."], "correctAnswer": "6-frame sliding windows with a 1-frame step (hop size).", "explanation": "To capture temporal patterns, the EEG stream was framed with a sliding window of length W=6 frames and a step S=1 frame."}, {"id": 49, "question": "Analyzing the incidence of Catastrophic Health Expenditure (CHE) in Nigeria, which quintile is most likely to suppress medical needs to avoid high OOP payments?", "options": ["The Richest quintile due to private provider costs.", "The Middle quintile due to lack of fee exemptions.", "The Rural quintile due to transport costs.", "The Poorest quintile due to low capacity to pay."], "correctAnswer": "The Poorest quintile due to low capacity to pay.", "explanation": "The poorest populations often avoid health facilities and suppress perceived medical needs because they lack the money to pay for care."}, {"id": 50, "question": "A Syme amputation is performed 'through the ankle joint.' Where is the weight-bearing distributed in a correctly fitted prosthesis for this level?", "options": ["Between the distal end of the limb and the patellar tendon.", "Entirely on the ischial tuberosity and gluteal musculature.", "Distributed through a thigh corset and external knee joints.", "Focused on the medial tibial flare and femoral condyles."], "correctAnswer": "Between the distal end of the limb and the patellar tendon.", "explanation": "In a Syme prosthesis, weight-bearing is distributed between the distal end (bulbous residual limb) and the patellar tendon."}];
+
+    const state = {
+      candidateName: "",
+      attempt: 0,
+      started: false,
+      submitted: false,
+      questions: [],
+      currentIndex: 0,
+      answers: {},
+      visited: new Set(),
+      startedAtMs: 0,
+      endAtMs: 0,
+      timerHandle: null
+    };
+
+    const el = {
+      hero: document.getElementById("hero"),
+      authPanel: document.getElementById("authPanel"),
+      examShell: document.getElementById("examShell"),
+      resultsPanel: document.getElementById("resultsPanel"),
+      statusBox: document.getElementById("statusBox"),
+      fullName: document.getElementById("fullName"),
+      loginBtn: document.getElementById("loginBtn"),
+      candidatePill: document.getElementById("candidatePill"),
+      attemptPill: document.getElementById("attemptPill"),
+      progressPill: document.getElementById("progressPill"),
+      timerBox: document.getElementById("timerBox"),
+      submitTopBtn: document.getElementById("submitTopBtn"),
+      questionNumber: document.getElementById("questionNumber"),
+      questionText: document.getElementById("questionText"),
+      optionsList: document.getElementById("optionsList"),
+      answeredState: document.getElementById("answeredState"),
+      paletteGrid: document.getElementById("paletteGrid"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      metaText: document.getElementById("metaText"),
+      resultIntro: document.getElementById("resultIntro"),
+      scoreValue: document.getElementById("scoreValue"),
+      percentValue: document.getElementById("percentValue"),
+      correctValue: document.getElementById("correctValue"),
+      wrongValue: document.getElementById("wrongValue"),
+      retakeBtn: document.getElementById("retakeBtn"),
+      reviewToggleBtn: document.getElementById("reviewToggleBtn"),
+      reviewWrap: document.getElementById("reviewWrap"),
+      reviewList: document.getElementById("reviewList")
+    };
+
+    function nowMs() { return Date.now(); }
+    function startMs() { return new Date(CONFIG.startISO).getTime(); }
+    function cutoffMs() { return new Date(CONFIG.cutoffISO).getTime(); }
+
+    function formatDateTime(ms) {
+      return new Intl.DateTimeFormat("en-NG", {
+        dateStyle: "medium",
+        timeStyle: "short",
+        hour12: true,
+        timeZone: "Africa/Lagos"
+      }).format(new Date(ms));
+    }
+
+    function formatClock(msRemaining) {
+      const totalSeconds = Math.max(0, Math.floor(msRemaining / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    }
+
+    function showStatus(message, kind) {
+      el.statusBox.className = "notice " + (kind || "");
+      el.statusBox.textContent = message;
+      el.statusBox.classList.remove("hidden");
+    }
+
+    function hideStatus() {
+      el.statusBox.classList.add("hidden");
+    }
+
+    function shuffleArray(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildSessionQuestions() {
+      return shuffleArray(QUESTION_BANK).map((q) => ({
+        ...q,
+        options: shuffleArray(q.options)
+      }));
+    }
+
+    function getSelectedAnswer(questionId) {
+      return state.answers[String(questionId)] || null;
+    }
+
+    function renderPalette() {
+      el.paletteGrid.innerHTML = "";
+      state.questions.forEach((q, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-btn";
+        if (state.currentIndex === index) {
+          btn.classList.add("current");
+        } else if (getSelectedAnswer(q.id)) {
+          btn.classList.add("answered");
+        } else if (state.visited.has(index)) {
+          btn.classList.add("visited");
+        }
+        btn.textContent = String(index + 1);
+        btn.addEventListener("click", () => {
+          state.currentIndex = index;
+          state.visited.add(index);
+          renderQuestion();
+        });
+        el.paletteGrid.appendChild(btn);
+      });
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.visited.add(state.currentIndex);
+      el.progressPill.textContent = `Question ${state.currentIndex + 1} of ${state.questions.length}`;
+      el.questionNumber.textContent = `Question ${state.currentIndex + 1}`;
+      el.questionText.textContent = q.question;
+      const selected = getSelectedAnswer(q.id);
+      el.answeredState.textContent = selected ? "Answered" : "Not answered";
+      el.answeredState.style.color = selected ? "var(--green)" : "var(--muted)";
+      el.optionsList.innerHTML = "";
+      q.options.forEach((optionText, index) => {
+        const wrapper = document.createElement("button");
+        wrapper.type = "button";
+        wrapper.className = "option" + (selected === optionText ? " selected" : "");
+        wrapper.innerHTML = '<span class="letter">' + String.fromCharCode(65 + index) + '</span><span class="opt-text"></span>';
+        wrapper.querySelector(".opt-text").textContent = optionText;
+        wrapper.addEventListener("click", () => {
+          state.answers[String(q.id)] = optionText;
+          renderQuestion();
+        });
+        el.optionsList.appendChild(wrapper);
+      });
+      el.prevBtn.disabled = state.currentIndex === 0;
+      el.nextBtn.disabled = state.currentIndex === state.questions.length - 1;
+      el.metaText.textContent = selected ? "Selection saved." : "Choose an option before moving on.";
+      renderPalette();
+    }
+
+    function updateTimer() {
+      const remaining = state.endAtMs - nowMs();
+      el.timerBox.textContent = formatClock(remaining);
+      if (remaining <= 0) {
+        submitExam(true);
+      }
+    }
+
+    function startTimer() {
+      clearInterval(state.timerHandle);
+      updateTimer();
+      state.timerHandle = setInterval(updateTimer, 250);
+    }
+
+    function stopTimer() {
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
+    }
+
+    function canStartExam() {
+      const now = nowMs();
+      if (now < startMs()) {
+        showStatus(`Exam is not yet open. Start time: ${formatDateTime(startMs())} ${CONFIG.timezoneLabel}.`, "warn");
+        return false;
+      }
+      if (now > cutoffMs()) {
+        showStatus("This exam session has closed.", "error");
+        return false;
+      }
+      hideStatus();
+      return true;
+    }
+
+    function beginExam() {
+      state.attempt += 1;
+      state.started = true;
+      state.submitted = false;
+      state.currentIndex = 0;
+      state.answers = {};
+      state.visited = new Set([0]);
+      state.questions = buildSessionQuestions();
+      state.startedAtMs = nowMs();
+      state.endAtMs = state.startedAtMs + CONFIG.durationMinutes * 60 * 1000;
+
+      el.hero.classList.add("hidden");
+      el.authPanel.classList.add("hidden");
+      el.resultsPanel.style.display = "none";
+      el.examShell.style.display = "grid";
+
+      el.candidatePill.textContent = state.candidateName;
+      el.attemptPill.textContent = `Attempt ${state.attempt}`;
+      renderQuestion();
+      startTimer();
+    }
+
+    function scoreExam() {
+      let correct = 0;
+      let wrong = 0;
+      let unanswered = 0;
+      const review = state.questions.map((q, index) => {
+        const chosen = getSelectedAnswer(q.id);
+        const isCorrect = chosen === q.correctAnswer;
+        if (!chosen) unanswered += 1;
+        else if (isCorrect) correct += 1;
+        else wrong += 1;
+
+        return {
+          index,
+          question: q.question,
+          chosen,
+          correctAnswer: q.correctAnswer,
+          explanation: q.explanation,
+          isCorrect
+        };
+      });
+      return {
+        correct,
+        wrong,
+        unanswered,
+        percentage: Math.round((correct / state.questions.length) * 100),
+        review
+      };
+    }
+
+    function escapeHtml(text) {
+      return String(text)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function renderReview(review) {
+      el.reviewList.innerHTML = "";
+      review.forEach((item, idx) => {
+        const card = document.createElement("article");
+        card.className = "review-item";
+        const chosenText = item.chosen ? item.chosen : "No answer selected";
+        card.innerHTML =
+          '<h4>Question ' + (idx + 1) + '</h4>' +
+          '<div>' + escapeHtml(item.question) + '</div>' +
+          '<div class="answer-line ' + (item.isCorrect ? 'correct' : 'wrong') + '">Your answer: ' + escapeHtml(chosenText) + '</div>' +
+          '<div class="answer-line correct">Correct answer: ' + escapeHtml(item.correctAnswer) + '</div>' +
+          '<div class="explanation">' + escapeHtml(item.explanation || "") + '</div>';
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    function submitExam(autoSubmitted) {
+      if (!state.started || state.submitted) return;
+      state.submitted = true;
+      stopTimer();
+      const result = scoreExam();
+      el.examShell.style.display = "none";
+      el.resultsPanel.style.display = "block";
+      el.hero.classList.remove("hidden");
+      el.authPanel.classList.remove("hidden");
+      el.resultIntro.textContent = autoSubmitted
+        ? `Time reached 00:00 and the exam was submitted automatically for ${state.candidateName}.`
+        : `Submission completed for ${state.candidateName}.`;
+      el.scoreValue.textContent = `${result.correct} / ${state.questions.length}`;
+      el.percentValue.textContent = `${result.percentage}%`;
+      el.correctValue.textContent = String(result.correct);
+      el.wrongValue.textContent = `${result.wrong} / ${result.unanswered}`;
+      el.reviewWrap.classList.add("hidden");
+      el.reviewToggleBtn.textContent = "Show Review";
+      renderReview(result.review);
+
+      if (nowMs() > cutoffMs()) {
+        el.retakeBtn.disabled = true;
+        el.retakeBtn.textContent = "Retake Closed";
+        showStatus("This exam session has closed.", "error");
+      } else {
+        el.retakeBtn.disabled = false;
+        el.retakeBtn.textContent = "Restart Exam";
+        showStatus("You may retake the exam. Questions will reshuffle on each restart.", "ok");
+      }
+    }
+
+    el.loginBtn.addEventListener("click", () => {
+      const name = el.fullName.value.trim().replace(/\s+/g, " ");
+      if (!name || name.split(" ").length < 2) {
+        showStatus("Please enter your full name.", "warn");
+        return;
+      }
+      state.candidateName = name;
+      if (!canStartExam()) return;
+      beginExam();
+    });
+
+    el.fullName.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") el.loginBtn.click();
+    });
+
+    el.prevBtn.addEventListener("click", () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex -= 1;
+        renderQuestion();
+      }
+    });
+
+    el.nextBtn.addEventListener("click", () => {
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderQuestion();
+      }
+    });
+
+    el.submitTopBtn.addEventListener("click", () => {
+      if (window.confirm("Submit this exam now?")) submitExam(false);
+    });
+
+    el.retakeBtn.addEventListener("click", () => {
+      if (!canStartExam()) return;
+      beginExam();
+    });
+
+    el.reviewToggleBtn.addEventListener("click", () => {
+      el.reviewWrap.classList.toggle("hidden");
+      el.reviewToggleBtn.textContent = el.reviewWrap.classList.contains("hidden") ? "Show Review" : "Hide Review";
+    });
+
+    (function init() {
+      if (nowMs() < startMs()) {
+        showStatus(`Exam is not yet open. Start time: ${formatDateTime(startMs())} ${CONFIG.timezoneLabel}.`, "warn");
+      } else if (nowMs() > cutoffMs()) {
+        showStatus("This exam session has closed.", "error");
+      } else {
+        showStatus("Exam is open. Enter full name to begin.", "ok");
+      }
+    })();
+  </script>
+</body>
+</html>
